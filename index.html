@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dde8e3;--card:#f8fbf9;--ink:#14302c;--line:#8aa59d;--t:min(7.3vw,34px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#10201e;--card:#19302c;--ink:#e6f1ed;--line:#527069;color-scheme:dark}}
+
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;padding:8px}
 h1,h2{font-family:'Young Serif',Georgia,serif;margin:4px 0}h2{font-size:1rem}
 button,input,select{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -42,6 +42,27 @@ button,input,select{font:inherit;padding:8px 12px;border-radius:6px;border:1px s
 .over{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;z-index:5}
 .mini{display:grid;grid-template-columns:repeat(5,var(--t));gap:4px}.hit{outline:3px solid #e8a400;animation:pop .6s}
 @keyframes pop{50%{transform:scale(1.25)}}
+
+:root{--bg:#f4f1e8;--card:#fffdf7;--ink:#153a63;--line:#8aa6c4}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%231f5fa8' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M0 0h80v80H0zM40 8Q46 34 72 40Q46 46 40 72Q34 46 8 40Q34 34 40 8'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Ccircle r='18'/%3E%3Ccircle cx='80' r='18'/%3E%3Ccircle cy='80' r='18'/%3E%3Ccircle cx='80' cy='80' r='18'/%3E%3C/svg%3E");min-height:100vh}
+button{cursor:pointer}h1,h2{color:var(--ink)}
+.lobby{background:var(--card);padding:16px;border:8px double #1f5fa8;border-radius:16px;box-shadow:0 10px 30px #153a6344;margin-top:12px}
+.title{font-size:2.8rem;text-align:center;margin:0}
+.frieze{display:flex;justify-content:center;gap:5px}.frieze .tile{animation:drop .5s backwards}
+@keyframes drop{from{opacity:0;translate:0 -40px;rotate:-40deg}}
+details{border:2px solid #1f5fa8;border-radius:12px;overflow:hidden}
+summary{background:#1f5fa8;color:#fff;padding:14px;font:1.15rem 'Young Serif',serif;cursor:pointer}
+details>div{display:grid;gap:8px;padding:10px}details button{background:#f2b705;border-color:#b98a00;color:#2b2100;font-weight:600}
+#app>h2{background:linear-gradient(#f7c52b,#e3a600);color:#2b2100;text-align:center;padding:8px 14px;border-radius:6px;box-shadow:0 3px 8px #0003}
+#app>p{text-align:center;background:var(--card);border-radius:8px;padding:4px}
+.fac{border:5px solid #1f5fa8;background:radial-gradient(circle,#fff 45%,#dce9f7 60%,#fff 63%,#e7eef6);box-shadow:0 6px 10px #153a6355,inset 0 0 0 3px #f2b705}
+.fac .tile:nth-child(odd){rotate:-8deg}.fac .tile:nth-child(even){rotate:6deg}
+.center{border:0;background:radial-gradient(#d9d4c7 1px,#ece8dd 1px) 0 0/7px 7px;box-shadow:inset 0 2px 8px #0003}
+.bag{background:#c9ab7c;color:#3a2a12;padding:10px 16px;border-radius:40% 40% 48% 48%;border-top:6px dotted #7a5a30;text-align:center}
+.board{border:9px solid #9a5f33;border-radius:12px;outline-offset:2px;background:#fbf7ee;box-shadow:inset 0 0 0 2px #d9a066,0 8px 16px #0004}
+.row[data-row$="--1"]{background:#c96f4a;color:#fff;padding:5px;border-radius:8px}
+.over{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%231f5fa8' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M0 0h80v80H0zM40 8Q46 34 72 40Q46 46 40 72Q34 46 8 40Q34 34 40 8'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Ccircle r='18'/%3E%3Ccircle cx='80' r='18'/%3E%3Ccircle cy='80' r='18'/%3E%3Ccircle cx='80' cy='80' r='18'/%3E%3C/svg%3E")}.over>*{background:var(--card);padding:4px 14px;border-radius:8px}
+.conf{position:fixed;top:-40px;z-index:9;pointer-events:none}
 </style></head><body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -213,6 +234,7 @@ function board(i){
  return h+'</div></section>';
 }
 function overlay(){
+ const end=V?.S?.phase==='end';if(!end)party=false;else if(!show&&!party){party=true;setTimeout(confetti)}
  let o=$('over');
  if(!show&&!hand){o?.remove();return}
  if(!o){o=document.createElement('div');o.id='over';o.className='over';document.body.append(o)}
@@ -226,11 +248,20 @@ function fly(from,L){
  from.forEach(([el,r],k)=>{const g=el.cloneNode();g.removeAttribute('data-src');g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;margin:0;z-index:4;pointer-events:none`;document.body.append(g);
   g.animate([{},{transform:`translate(${to.left+to.width/2-r.left}px,${to.top-r.top}px)`}],{duration:700,delay:k*80,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>g.remove()});
 }
+let ac,party=false;
+function clack(){
+ if(!ac||load('fMute'))return;
+ [0,.07].forEach(w=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type='triangle';o.frequency.setValueAtTime(2100,t);o.frequency.exponentialRampToValueAtTime(700,t+.05);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.09)});
+}
+function confetti(){
+ for(let i=0;i<40;i++){const e=document.createElement('span');e.className='tile conf c'+i%5;e.style.left=Math.random()*95+'vw';document.body.append(e);
+  e.animate([{},{transform:`translateY(110vh) rotate(${Math.random()*720}deg)`}],{duration:2000+Math.random()*2000,delay:Math.random()*800}).onfinish=()=>e.remove()}
+}
 function render(){
  const L=V?.S?.log,move=L&&L.n!==seen;
  const from=move?[...document.querySelectorAll(`[data-src="${L.src}"][data-c="${L.c}"]`)].map(e=>[e,e.getBoundingClientRect()]):[];
  draw_();
- if(move){seen=L.n;fly(from,L)}
+ if(move){seen=L.n;fly(from,L);clack()}
  const P=V?.S?.report;
  if(P&&P.id!==render.id){render.id=P.id;if(P.steps.length){show={steps:P.steps,i:0};clearTimeout(shown);shown=setTimeout(advance,2000)}}
  overlay();
@@ -240,23 +271,28 @@ function draw_(){
  if(!V){
   if($('name')){$('msg').textContent=msg;return}
   const h=load('fHost2'),g=load('fGuest');
-  a.innerHTML=`<div class="lobby"><h1>Fornace</h1><input id="name" maxlength="14" placeholder="Il tuo nome" value="${esc(load('fName')||'')}">
-  <select id="free"><option value="0">Muro colorato</option><option value="1">Muro libero</option></select><button data-do="host">Crea una stanza</button>
-  <input id="locals" placeholder="Stesso telefono: Anna, Marco"><button data-do="local">Gioca su questo telefono</button>${load('fLocal')?'<button data-do="relocal">Riprendi la partita locale</button>':''}
-  <input id="code" maxlength="5" placeholder="Codice stanza" value="${esc(location.hash.slice(1)||g?.code||'')}"><button data-do="join">Entra nella stanza</button>
-  ${h?'<button data-do="resume">Riprendi la partita che ospitavi</button>':''}<p id="msg">${esc(msg)}</p></div>`;return;
+  const inv=location.hash.slice(1);
+  a.innerHTML=`<div class="lobby"><div class="frieze">${[0,1,2,3,4].map(c=>tile(c,`style="animation-delay:${c*.12}s"`)).join('')}</div><h1 class="title">Fornace</h1>
+  <input id="name" maxlength="14" placeholder="Il tuo nome" value="${esc(load('fName')||'')}">
+  <select id="free"><option value="0">Muro colorato</option><option value="1">Muro libero</option></select>
+  <details name="m"><summary>Crea stanza</summary><div><button data-do="host">Crea</button>${h?'<button data-do="resume">Riprendi la partita che ospitavi</button>':''}</div></details>
+  <details name="m" ${inv?'open':''}><summary>Entra</summary><div><input id="code" maxlength="5" placeholder="Codice stanza" value="${esc(inv||g?.code||'')}"><button data-do="join">Entra nella stanza</button></div></details>
+  <details name="m"><summary>Stesso telefono</summary><div><input id="locals" placeholder="Nomi: Anna, Marco"><button data-do="local">Gioca</button>${load('fLocal')?'<button data-do="relocal">Riprendi la partita</button>':''}</div></details>
+  <p id="msg">${esc(msg)}</p></div>`;return;
  }
  const s=V.S;
  if(!s){a.innerHTML=`<div class="lobby"><h1>Stanza ${esc(V.code)}</h1><p>${V.names.map(esc).join('<br>')}</p>${isHost?`<button data-do="start" ${V.names.length<2?'disabled':''}>Inizia la partita</button>`:'<p>Attendi che inizi la partita.</p>'}${location.protocol.startsWith('http')?'<button data-do="copy">Copia il link di invito</button>':''}<p>${esc(msg)}</p></div>`;return}
  const status=s.phase==='end'?'Vince '+s.winners.map(i=>esc(V.names[i])).join(' e '):s.turn===V.me?(s.pending?'Scegli la casella sul muro':sel?'Ora scegli una riga o il pavimento':'Tocca a te: scegli un colore'):'Tocca a '+esc(V.names[s.turn]);
  const src=(list,n)=>list.map(c=>tile(c,`data-src="${n}" data-c="${c}"`,sel&&sel.src===n&&sel.c===c?'sel':'')).join('');
  const order=s.p.map((_,i)=>(V.me+i)%s.p.length);
- a.innerHTML=`<h2>Turno ${s.round}, stanza ${esc(V.code)}: ${status}</h2><p>${s.log?`${esc(V.names[s.log.seat])} ha preso ${s.log.count} piastrelle ${NOMI[s.log.c]} ${s.log.src<0?'dal centro':'da un espositore'} e ha scelto ${s.log.line<0?'il pavimento':'la riga '+(s.log.line+1)}.`:''} ${esc(msg)}</p><div class="game"><div class="market">${s.fac.map((f,n)=>`<div class="fac">${src(f,n)}</div>`).join('')}<div class="center">${s.marker?tile(5):''}${src([...s.center].sort(),-1)}</div>${s.phase==='end'&&isHost?'<button data-do="start">Gioca ancora</button>':''}<button data-do="exit">Esci</button></div><div class="boards">${order.map(board).join('')}</div></div>`;
+ a.innerHTML=`<h2>Turno ${s.round}, stanza ${esc(V.code)}: ${status}</h2><p>${s.log?`${esc(V.names[s.log.seat])} ha preso ${s.log.count} piastrelle ${NOMI[s.log.c]} ${s.log.src<0?'dal centro':'da un espositore'} e ha scelto ${s.log.line<0?'il pavimento':'la riga '+(s.log.line+1)}.`:''} ${esc(msg)}</p><div class="game"><div class="market">${s.fac.map((f,n)=>`<div class="fac">${src(f,n)}</div>`).join('')}<div class="bag">Sacchetto<br><b>${s.bag.length??s.bag}</b></div><div class="center">${s.marker?tile(5):''}${src([...s.center].sort(),-1)}</div>${s.phase==='end'&&isHost?'<button data-do="start">Gioca ancora</button>':''}<button data-do="mute">${load('fMute')?'Suoni: no':'Suoni: sì'}</button><button data-do="exit">Esci</button></div><div class="boards">${order.map(board).join('')}</div></div>`;
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-do],[data-src],[data-line],[data-col]');if(!t)return;
  const d=t.dataset;
- if(d.do==='next')advance();
+ ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ if(d.do==='mute'){save('fMute',!load('fMute'));render()}
+ else if(d.do==='next')advance();
  else if(d.do==='skip'){show=null;clearTimeout(shown);overlay()}
  else if(d.do==='ready'){hand=false;overlay()}
  else if(d.do==='local'){const n=$('locals').value.split(',').map(x=>x.trim().slice(0,14)).filter(Boolean);if(n.length<2||n.length>4){$('msg').textContent='Scrivi da 2 a 4 nomi separati da virgole';return}free=$('free').value==='1';players=n.map(name=>({name}));local=isHost=true;newGame();sync()}
