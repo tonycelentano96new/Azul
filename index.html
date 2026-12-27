@@ -63,9 +63,14 @@ details>div{display:grid;gap:8px;padding:10px}details button{background:#f2b705;
 .row[data-row$="--1"]{background:#c96f4a;color:#fff;padding:5px;border-radius:8px}
 .over{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%231f5fa8' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M0 0h80v80H0zM40 8Q46 34 72 40Q46 46 40 72Q34 46 8 40Q34 34 40 8'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Ccircle r='18'/%3E%3Ccircle cx='80' r='18'/%3E%3Ccircle cy='80' r='18'/%3E%3Ccircle cx='80' cy='80' r='18'/%3E%3C/svg%3E")}.over>*{background:var(--card);padding:4px 14px;border-radius:8px}
 .conf{position:fixed;top:-40px;z-index:9;pointer-events:none}
+.up{color:#16813a}.down{color:#c62828}.tot{display:inline-block;padding:4px 12px;border-radius:8px}
+.gu{animation:gu 1.2s}.rd{animation:rd 1.2s}
+@keyframes gu{30%{background:#35c46a;color:#fff;box-shadow:0 0 18px #35c46a}}
+@keyframes rd{30%{background:#e5484d;color:#fff;box-shadow:0 0 18px #e5484d}}
 </style></head><body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="bot.js"></script>
 <script>
 const PFX='fornace-v2-',SYM=['●','▲','■','◆','✚'],PEN=[1,1,2,2,2,3,3],$=id=>document.getElementById(id);
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -129,12 +134,11 @@ function tiling(){
    if(!o.length){toFloor(p,p.lines[r]);p.lines[r]=[]}
    else if(S.free){S.pending={p:i,r};S.turn=i;return}
    else place(p,r,o[0]);
-  }}
- S.pending=null;
- for(const p of S.p){
+  }
   if(p.floor.length)step(p,-p.floor.reduce((a,_,i)=>a+PEN[i],0),'Penalità del pavimento',[]);
   S.lid.push(...p.floor.filter(c=>c<5));p.floor=[];
  }
+ S.pending=null;
  const rows=p=>p.wall.filter(w=>w.every(x=>x!==null)).length;
  const report=()=>{S.report={id:Date.now(),steps:S.steps};S.steps=[]};
  if(!S.p.some(rows)){report();return deal()}
@@ -160,8 +164,14 @@ function act(seat,m){
 function view(seat){
  return{t:'state',me:seat,code,names:players.map(p=>p.name),on:players.map((p,i)=>!i||!!(p.conn&&p.conn.open)),S:S&&{...S,bag:S.bag.length,lid:null}};
 }
+let bt;
+function botTurn(){
+ clearTimeout(bt);
+ if(S.phase==='end'||!players[S.turn].bot)return;
+ bt=setTimeout(()=>{if(show)return botTurn();act(S.turn,Bot.move(S,S.turn,players[S.turn].bot));sync()},1500);
+}
 function sync(){
- if(local){save('fLocal',{free,S,players});const was=V&&V.me;V={me:S.turn,code:'locale',names:players.map(p=>p.name),on:players.map(()=>true),S};if(was!==S.turn&&S.phase!=='end')hand=true;return render()}
+ if(local){save('fLocal',{free,S,players});const was=V&&V.me,solo=players.some(p=>p.bot);V={me:solo?0:S.turn,code:'locale',names:players.map(p=>p.name),on:players.map(()=>true),S};if(!solo&&was!==S.turn&&S.phase!=='end')hand=true;render();if(solo)botTurn();return}
  save('fHost2',{code,free,S,players:players.map(p=>({token:p.token,name:p.name}))});
  players.forEach((p,i)=>i&&p.conn&&p.conn.open&&p.conn.send(view(i)));
  V=view(0);render();
@@ -239,7 +249,7 @@ function overlay(){
  if(!show&&!hand){o?.remove();return}
  if(!o){o=document.createElement('div');o.id='over';o.className='over';document.body.append(o)}
  if(show){const x=show.steps[show.i];
-  o.innerHTML=`<h2>${esc(V.names[x.p])}</h2><div class="mini">${x.wall.flatMap((w,r)=>w.map((c,j)=>{const h=x.cells.some(q=>q[0]===r&&q[1]===j)?'hit':'';return c===null?slot():tile(c,'',h)})).join('')}</div><h1>${x.d>0?'+':''}${x.d}</h1><p>${x.txt}<br>Totale: ${x.total}</p><button data-do="next">Avanti</button><button data-do="skip">Salta</button>`;
+  o.innerHTML=`<h2>${esc(V.names[x.p])}</h2><div class="mini">${x.wall.flatMap((w,r)=>w.map((c,j)=>{const h=x.cells.some(q=>q[0]===r&&q[1]===j)?'hit':'';return c===null?slot():tile(c,'',h)})).join('')}</div><h1 class="${x.d>0?'up':'down'}">${x.d>0?'+':''}${x.d}</h1><p>${x.txt}<br><b class="tot ${x.d>0?'gu':'rd'}">Totale: ${x.total}</b></p><button data-do="next">Avanti</button><button data-do="skip">Salta</button>`;
  }else o.innerHTML=`<h1>Passa il telefono a ${esc(V.names[V.me])}</h1><button data-do="ready">Sono pronto</button>`;
 }
 function advance(){clearTimeout(shown);if(!show)return;if(++show.i>=show.steps.length)show=null;else shown=setTimeout(advance,2000);overlay()}
@@ -277,6 +287,7 @@ function draw_(){
   <select id="free"><option value="0">Muro colorato</option><option value="1">Muro libero</option></select>
   <details name="m"><summary>Crea stanza</summary><div><button data-do="host">Crea</button>${h?'<button data-do="resume">Riprendi la partita che ospitavi</button>':''}</div></details>
   <details name="m" ${inv?'open':''}><summary>Entra</summary><div><input id="code" maxlength="5" placeholder="Codice stanza" value="${esc(inv||g?.code||'')}"><button data-do="join">Entra nella stanza</button></div></details>
+  <details name="m"><summary>Contro il computer</summary><div><select id="nbot"><option value="1">1 avversario</option><option value="2">2 avversari</option><option value="3">3 avversari</option></select><select id="level"><option value="1">Facile</option><option value="2" selected>Medio</option><option value="3">Difficile</option></select><button data-do="bots">Gioca</button>${load('fLocal')?'<button data-do="relocal">Riprendi la partita</button>':''}</div></details>
   <details name="m"><summary>Stesso telefono</summary><div><input id="locals" placeholder="Nomi: Anna, Marco"><button data-do="local">Gioca</button>${load('fLocal')?'<button data-do="relocal">Riprendi la partita</button>':''}</div></details>
   <p id="msg">${esc(msg)}</p></div>`;return;
  }
@@ -296,6 +307,7 @@ document.addEventListener('click',e=>{
  else if(d.do==='skip'){show=null;clearTimeout(shown);overlay()}
  else if(d.do==='ready'){hand=false;overlay()}
  else if(d.do==='local'){const n=$('locals').value.split(',').map(x=>x.trim().slice(0,14)).filter(Boolean);if(n.length<2||n.length>4){$('msg').textContent='Scrivi da 2 a 4 nomi separati da virgole';return}free=$('free').value==='1';players=n.map(name=>({name}));local=isHost=true;newGame();sync()}
+ else if(d.do==='bots'){free=$('free').value==='1';const lv=+$('level').value;players=[{name:myName()},...Array.from({length:+$('nbot').value},(_,i)=>({name:'Bot '+(i+1),bot:lv}))];local=isHost=true;newGame();sync()}
  else if(d.do==='relocal'){({free,S,players}=load('fLocal'));local=isHost=true;sync()}
  else if(d.do==='host'){msg='Creo la stanza…';host();render()}
  else if(d.do==='join')join();
