@@ -1,11 +1,20 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fornace 3D (prototipo)</title><link rel="stylesheet" href="style.css"></head><body>
-<canvas id="c"></canvas>
-<header id="msg">Tocca una piastrella in un piatto</header>
-<nav><button id="wall">Posa sul muro</button><button id="reset">Ridistribuisci</button><a href="../index.html">Torna al gioco</a></nav>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fornace 3D</title>
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="icon" type="image/png" href="../assets/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Fornace">
+
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c"></canvas><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../regole.js"></script>
+<script src="../bot.js"></script>
+<script src="../rete.js"></script>
 <script src="js/scena.js"></script>
 <script src="js/animazioni.js"></script>
+<script src="js/gioco.js"></script>
 </body></html>
