@@ -1,0 +1,6 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe0ef;font:15px system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+header,nav{position:fixed;left:8px;right:8px;text-align:center}
+header{top:calc(8px + env(safe-area-inset-top));background:#f7c52b;color:#2b2100;padding:8px;border-radius:8px}
+nav{bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}
+button,nav a{font:inherit;padding:10px 12px;border-radius:8px;border:2px solid #1f5fa8;background:#fffdf7;color:#153a63;text-decoration:none}
