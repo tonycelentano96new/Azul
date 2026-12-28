@@ -121,7 +121,8 @@ function confetti(){
  for(let i=0;i<40;i++){const e=document.createElement('span');e.className='tile conf c'+i%5;e.style.left=Math.random()*95+'vw';document.body.append(e);
   e.animate([{},{transform:`translateY(110vh) rotate(${Math.random()*720}deg)`}],{duration:2000+Math.random()*2000,delay:Math.random()*800}).onfinish=()=>e.remove()}
 }
-function render(){
+function render(){presenta(disegnaTutto)}
+function disegnaTutto(){
  const L=V?.S?.log,move=L&&L.n!==seen;
  const from=move?[...document.querySelectorAll(`[data-src="${L.src}"][data-c="${L.c}"]`)].map(e=>[e,e.getBoundingClientRect()]):[];
  draw_();
@@ -147,7 +148,7 @@ function draw_(){
  }
  const s=V.S;
  if(!s){a.innerHTML=`<div class="lobby"><h1>Stanza ${esc(V.code)}</h1><p>${V.names.map(esc).join('<br>')}</p>${isHost?`<button data-do="start" ${V.names.length<2?'disabled':''}>Inizia la partita</button>`:'<p>Attendi che inizi la partita.</p>'}${location.protocol.startsWith('http')?'<button data-do="copy">Copia il link di invito</button>':''}<p>${esc(msg)}</p></div>`;return}
- const status=s.phase==='end'?'Vince '+s.winners.map(i=>esc(V.names[i])).join(' e '):s.turn===V.me?(s.pending?'Scegli la casella sul muro':sel?'Ora scegli una riga o il pavimento':'Tocca a te: scegli un colore'):'Tocca a '+esc(V.names[s.turn]);
+ const status=window.hold?'Ultima mossa del turno…':s.phase==='end'?'Vince '+s.winners.map(i=>esc(V.names[i])).join(' e '):s.turn===V.me?(s.pending?'Scegli la casella sul muro':sel?'Ora scegli una riga o il pavimento':'Tocca a te: scegli un colore'):'Tocca a '+esc(V.names[s.turn]);
  const src=(list,n)=>list.map(c=>tile(c,`data-src="${n}" data-c="${c}"`,sel&&sel.src===n&&sel.c===c?'sel':'')).join('');
  const order=s.p.map((_,i)=>(V.me+i)%s.p.length);
  a.innerHTML=`<h2>Turno ${s.round}, stanza ${esc(V.code)}: ${status}</h2><p>${s.log?`${esc(V.names[s.log.seat])} ha preso ${s.log.count} piastrelle ${NOMI[s.log.c]} ${s.log.src<0?'dal centro':'da un espositore'} e ha scelto ${s.log.line<0?'il pavimento':'la riga '+(s.log.line+1)}.`:''} ${esc(msg)}</p><div class="game"><div class="market">${s.fac.map((f,n)=>`<div class="fac">${src(f,n)}</div>`).join('')}<div class="bag">Sacchetto<br><b>${s.bag.length??s.bag}</b></div><div class="center">${s.marker?tile(5):''}${src([...s.center].sort(),-1)}</div>${s.phase==='end'&&isHost?'<button data-do="start">Gioca ancora</button>':''}<button data-do="mute">${load('fMute')?'Suoni: no':'Suoni: sì'}</button><button data-do="exit">Esci</button></div><div class="boards">${order.map(board).join('')}</div></div>`;

@@ -33,7 +33,7 @@ function take(seat,m){
  toFloor(p,got);
  S.log={n:Date.now(),seat,c:m.c,count:src.length-rest.length,src:m.src,line:m.line};
  if(S.center.length||S.fac.some(f=>f.length))S.turn=(S.turn+1)%players.length;
- else{S.phase='tile';tiling()}
+ else{S.phase='tile';S.snap=JSON.parse(JSON.stringify(S.p));tiling()}
 }
 function step(p,pts,txt,cells){
  const d=Math.max(-p.score,pts);p.score+=d;
@@ -80,3 +80,13 @@ function act(seat,m){
  }
 }
 
+
+// giocatori che completeranno di sicuro una riga del muro in questo turno
+function ultimo(s){
+ return s.p.map((_,i)=>i).filter(i=>{const p=s.p[i];return p.wall.some((w,r)=>{
+  const l=p.lines[r];if(l.length!==r+1||w.filter(v=>v!==null).length!==4)return false;
+  const x=cols(s.free,p,r,l[0])[0];
+  // muro libero: non è certo se una riga più in alto dello stesso colore può occupare la colonna
+  return x!==undefined&&!(s.free&&p.lines.slice(0,r).some((m,q)=>m[0]===l[0]&&p.wall[q][x]===null&&!p.wall[q].includes(l[0])));
+ })});
+}

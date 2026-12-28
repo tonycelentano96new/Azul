@@ -15,7 +15,7 @@ let bt;
 function botTurn(){
  clearTimeout(bt);
  if(S.phase==='end'||!players[S.turn].bot)return;
- bt=setTimeout(()=>{if(show)return botTurn();act(S.turn,Bot.move(S,S.turn,players[S.turn].bot));sync()},1500);
+ bt=setTimeout(()=>{if(show||window.hold)return botTurn();act(S.turn,Bot.move(S,S.turn,players[S.turn].bot));sync()},1500);
 }
 function sync(){
  if(local){save('fLocal',{free,S,players});const was=V&&V.me,solo=players.some(p=>p.bot);V={me:solo?0:S.turn,code:'locale',names:players.map(p=>p.name),on:players.map(()=>true),S};if(!solo&&was!==S.turn&&S.phase!=='end')hand=true;render();if(solo)botTurn();return}
@@ -67,3 +67,18 @@ function join(){
 const send=m=>{sel=null;if(isHost){act(local?V.me:0,m);sync()}else if(conn&&conn.open){conn.send(m);render()}};
 function myName(){const n=$('name').value.trim()||'Giocatore';save('fName',n);navigator.wakeLock?.request('screen').catch(()=>{});return n}
 
+
+// Mostra l'ultima mossa prima del riepilogo e avvisa dell'ultimo turno
+let tenuto=0;
+function presenta(disegna){
+ const real=V&&V.S;
+ if(real&&real.snap&&real.report&&real.report.id!==tenuto&&real.log&&real.log.n!==seen){
+  tenuto=real.report.id;window.hold=true;setTimeout(()=>{window.hold=false;render()},2000);
+ }
+ const h=hand;
+ if(window.hold&&real&&real.report&&real.report.id===tenuto){V.S={...real,p:real.snap,fac:real.fac.map(()=>[]),center:[],marker:false,phase:'tile',pending:null,report:null,turn:real.log.seat};hand=false}
+ disegna();
+ const s=V&&V.S,chi=s&&s.phase!=='end'?ultimo(s):[];
+ if(chi.length)document.querySelector('#app>h2')?.insertAdjacentHTML('afterend',`<div style="background:#c62828;color:#fff;text-align:center;font-weight:700;padding:6px;border-radius:8px;margin:4px 0">⚠ Ultimo turno! Riga completa per ${chi.map(i=>esc(V.names[i])).join(', ')}</div>`);
+ if(V)V.S=real;hand=h;
+}
