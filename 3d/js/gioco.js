@@ -49,7 +49,8 @@ function confetti(){
  for(let i=0;i<40;i++){const e=document.createElement('span');e.className='tile conf c'+i%5;e.style.left=Math.random()*95+'vw';document.body.append(e);
   e.animate([{},{transform:`translateY(110vh) rotate(${Math.random()*720}deg)`}],{duration:2000+Math.random()*2000,delay:Math.random()*800}).onfinish=()=>e.remove()}
 }
-function render(){
+function render(){presenta(disegnaTutto)}
+function disegnaTutto(){
  const L=V?.S?.log,move=L&&L.n!==seen;
  const from=move?[...document.querySelectorAll(`[data-src="${L.src}"][data-c="${L.c}"]`)].map(e=>[e,e.getBoundingClientRect()]):[];
  draw_();
@@ -80,7 +81,7 @@ function draw_(){
  if(L2&&L2.n!==lastN){lastN=L2.n;manual=null;clearTimeout(back);temp=L2.seat!==V.me?L2.seat:null;if(temp!==null)back=setTimeout(()=>{temp=null;render()},2600)}
  const who=manual??temp??V.me,mio=s.turn===V.me&&who===V.me&&s.phase!=='end';
  if(!mio||(sel&&s.phase!=='take'))sel=null;
- const status=s.phase==='end'?'Vince '+s.winners.map(i=>esc(V.names[i])).join(' e '):s.turn===V.me?(s.pending?'Tocca la casella sul muro':sel?'Ora tocca una riga o il pavimento':'Tocca a te: scegli un colore'):'Tocca a '+esc(V.names[s.turn]);
+ const status=window.hold?'Ultima mossa del turno…':s.phase==='end'?'Vince '+s.winners.map(i=>esc(V.names[i])).join(' e '):s.turn===V.me?(s.pending?'Tocca la casella sul muro':sel?'Ora tocca una riga o il pavimento':'Tocca a te: scegli un colore'):'Tocca a '+esc(V.names[s.turn]);
  a.innerHTML=`<h2>${status}</h2><p>${L2?`${esc(V.names[L2.seat])}: ${L2.count} ${NOMI[L2.c]} → ${L2.line<0?'pavimento':'riga '+(L2.line+1)}`:'Turno '+s.round} ${esc(msg)}</p><div class="chips">${s.p.map((p,i)=>`<button class="${i===who?'on':''}" data-do="view" data-i="${i}">${esc(V.names[i])}: ${p.score}${V.on[i]?'':' ⚠'}</button>`).join('')}</div><div class="bar"><span>Stanza ${esc(V.code)} · sacchetto ${s.bag.length??s.bag}</span>${s.phase==='end'&&isHost?'<button data-do="start">Gioca ancora</button>':''}<button data-do="mute">${load('fMute')?'Suoni: no':'Suoni: sì'}</button><button data-do="exit">Esci</button></div>`;
  const P=s.pending,p=s.p[V.me];
  const glow=d=>mio&&(d.col!==undefined?!!P&&P.p===V.me&&d.row===P.r&&cols(true,p,P.r,p.lines[P.r][0]).includes(d.col):!!sel&&(d.line<0||canLine(s.free,p,d.line,sel.c)));
