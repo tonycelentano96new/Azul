@@ -143,7 +143,7 @@ function draw_(){
   <details name="m" ${inv?'open':''}><summary>Entra</summary><div><input id="code" maxlength="5" placeholder="Codice stanza" value="${esc(inv||g?.code||'')}"><button data-do="join">Entra nella stanza</button></div></details>
   <details name="m"><summary>Contro il computer</summary><div><select id="nbot"><option value="1">1 avversario</option><option value="2">2 avversari</option><option value="3">3 avversari</option></select><select id="level"><option value="1">Facile</option><option value="2" selected>Medio</option><option value="3">Difficile</option></select><button data-do="bots">Gioca</button>${load('fLocal')?'<button data-do="relocal">Riprendi la partita</button>':''}</div></details>
   <details name="m"><summary>Stesso telefono</summary><div><input id="locals" placeholder="Nomi: Anna, Marco"><button data-do="local">Gioca</button>${load('fLocal')?'<button data-do="relocal">Riprendi la partita</button>':''}</div></details>
-  <p id="msg">${esc(msg)}</p></div>`;return;
+  <a href="3d/3d.html">Versione 3D</a><p id="msg">${esc(msg)}</p></div>`;return;
  }
  const s=V.S;
  if(!s){a.innerHTML=`<div class="lobby"><h1>Stanza ${esc(V.code)}</h1><p>${V.names.map(esc).join('<br>')}</p>${isHost?`<button data-do="start" ${V.names.length<2?'disabled':''}>Inizia la partita</button>`:'<p>Attendi che inizi la partita.</p>'}${location.protocol.startsWith('http')?'<button data-do="copy">Copia il link di invito</button>':''}<p>${esc(msg)}</p></div>`;return}
