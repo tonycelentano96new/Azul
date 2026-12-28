@@ -29,14 +29,8 @@ function host(old){
  else{free=$('free').value==='1';code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join('');players=[{token,name:myName()}]}
  open();
  function open(){
-  diag('creo stanza '+code+', libreria '+typeof window.Peer);
   peer=new Peer(PFX+code);
-  peer.on('open',()=>diag('collegato al servizio'));
-  peer.on('error',e=>diag('errore rete: '+e.type+' '+e.message));
-  peer.on('disconnected',()=>diag('scollegato dal servizio'));
-  peer.on('close',()=>diag('collegamento chiuso'));
-  const wait=setTimeout(()=>{msg='Il servizio di collegamento non risponde (server: '+(peer.disconnected?'scollegato':'in attesa')+'). Controlla la rete e riprova.';render()},10000);
-  peer.on('open',()=>{clearTimeout(wait);msg='';try{sync();diag('schermata stanza mostrata')}catch(x){diag('ERRORE in sync: '+x.message)}});
+  peer.on('open',sync);
   peer.on('disconnected',()=>setTimeout(()=>peer.destroyed||peer.reconnect(),2000));
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();setTimeout(open,3000)}else{msg='Rete: '+e.type;render()}});
   peer.on('connection',c=>{
@@ -73,15 +67,3 @@ function join(){
 const send=m=>{sel=null;if(isHost){act(local?V.me:0,m);sync()}else if(conn&&conn.open){conn.send(m);render()}};
 function myName(){const n=$('name').value.trim()||'Giocatore';save('fName',n);navigator.wakeLock?.request('screen').catch(()=>{});return n}
 
-
-// diagnostica temporanea
-function diag(t){
- if(!document.body)return;
- let d=document.getElementById('diag');
- if(!d){d=document.createElement('pre');d.id='diag';d.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;max-height:35vh;overflow:auto;margin:0;padding:6px;background:#000d;color:#7f7;font-size:11px;white-space:pre-wrap;z-index:99';document.body.append(d)}
- d.textContent+=new Date().toLocaleTimeString()+' '+t+'\n';
-}
-if(window.addEventListener){
- addEventListener('error',e=>diag('ERRORE '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno));
- addEventListener('unhandledrejection',e=>diag('ERRORE '+e.reason));
-}
