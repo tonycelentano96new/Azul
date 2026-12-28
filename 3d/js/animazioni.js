@@ -2,8 +2,8 @@
 window.Tavolo=(()=>{
 const S3=window.Scena,V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 let tiles=new Map(),anims=[],lastP=null,prev=null;
-function fly(m,to,{arc=2.5,delay=0,dur=650,done}={}){
- anims=anims.filter(a=>a.m!==m);anims.push({m,a:m.position.clone(),b:to,arc,dur,done,t0:performance.now()+delay});
+function fly(m,to,{arc=2.5,delay=0,dur=650,spin=0,done}={}){
+ anims=anims.filter(a=>a.m!==m);anims.push({m,a:m.position.clone(),b:to,arc,dur,spin,done,t0:performance.now()+delay});
 }
 function board(s,i){
  const out=[],p=s.p[i];if(!p)return out;
@@ -44,7 +44,29 @@ function show(s,who,sel,glow){
  S3.ghosts.forEach(g=>g.visible=!s.free);
  S3.marks.forEach(m=>m.material.opacity=glow(m.userData)?.55:0);
 }
-function clear(){tiles.forEach((o,k)=>remove(k,o));anims.forEach(a=>S3.scene.remove(a.m));anims=[];prev=lastP=null}
+let timers=[],rings=[];
+const later=(ms,f)=>timers.push(setTimeout(f,ms));
+function replay(x){
+ clear();S3.focus(true);S3.marks.forEach(m=>m.material.opacity=0);
+ const bonus=x.txt.startsWith('Bonus'),pen=x.txt.startsWith('Penal'),[r,col]=x.cells[0]||[];
+ const wall=x.wall.map(w=>[...w]),lines=(x.lines||[[],[],[],[],[]]).map(l=>[...l]),c=pen||bonus?null:wall[r][col];
+ if(c!==null){wall[r][col]=null;lines[r]=Array(r+1).fill(c)}
+ board({p:[{wall,lines,floor:x.floor||[]}]},0).forEach(([k,c,pos])=>tiles.set(k,{m:S3.tile(c,pos),c}));
+ const at=(i,j)=>V3(S3.wallX(j),.16,S3.rowZ(i));
+ const glow=(start)=>x.cells.forEach(([i,j],n)=>later(start+n*220,()=>{
+  const o=tiles.get(`p:w${i}:${j}`);if(!o)return;rings.push(S3.ring(at(i,j)));fly(o.m,at(i,j),{arc:.6,dur:300})}));
+ if(c!==null&&tiles.has(`p:l${r}:0`)){
+  const o=tiles.get(`p:l${r}:0`);tiles.delete(`p:l${r}:0`);tiles.set(`p:w${r}:${col}`,o);
+  later(250,()=>{
+   if(o)fly(o.m,at(r,col),{arc:3.5,spin:Math.PI*2,dur:850,done:()=>fly(o.m,at(r,col),{arc:.5,dur:220})});
+   for(let k=1;k<=r;k++){const e=tiles.get(`p:l${r}:${k}`);if(e)fly(e.m,V3(-11,1,S3.rowZ(r)),{delay:k*70,done:()=>S3.scene.remove(e.m)})}
+  });
+ }
+ if(pen)(x.floor||[]).forEach((_,k)=>later(400+k*180,()=>{const o=tiles.get(`p:f${k}`);if(o)fly(o.m,V3(11,1,9),{done:()=>S3.scene.remove(o.m)})}));
+ else glow(c===null?250:1350);
+}
+function clear(){
+ timers.forEach(clearTimeout);timers=[];rings.forEach(o=>S3.scene.remove(o));rings=[];tiles.forEach((o,k)=>remove(k,o));anims.forEach(a=>S3.scene.remove(a.m));anims=[];prev=lastP=null}
 const ray=new THREE.Raycaster();
 S3.renderer.domElement.addEventListener('pointerdown',e=>{
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},S3.camera);
@@ -60,9 +82,10 @@ S3.renderer.setAnimationLoop(now=>{
   const k=Math.min(1,(now-a.t0)/a.dur);if(k<0)continue;
   const e=k<.5?2*k*k:1-2*(1-k)*(1-k);
   a.m.position.lerpVectors(a.a,a.b,e);a.m.position.y+=Math.sin(Math.PI*k)*a.arc;
+  if(a.spin)a.m.rotation.x=k<1?e*a.spin:0;
   if(k===1){anims=anims.filter(q=>q!==a);a.done?.()}
  }
  S3.renderer.render(S3.scene,S3.camera);
 });
-return{show,clear};
+return{show,clear,replay};
 })();

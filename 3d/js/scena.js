@@ -48,12 +48,16 @@ function layout(n){
  resize();
 }
 const plate=i=>{const a=i*Math.PI*2/count-Math.PI/2;return{x:Math.cos(a)*R,z:Math.sin(a)*R+2.2-R}};
+let zoom=false;
 function resize(){
  const w=innerWidth,h=innerHeight,a=w/h,t=Math.tan(camera.fov*Math.PI/360);
  renderer.setSize(w,h);camera.aspect=a;camera.updateProjectionMatrix();
  const top=.6-2*R-2.6,zc=(top+11)/2,d=Math.max(Math.max(6.6,R+1.8)/(t*a),(11-top)/2/t);
  camera.position.set(0,d*.88,zc+d*.48);camera.lookAt(0,0,zc);
+ if(zoom){const k=Math.max(6.6/(t*a),5.5/t);camera.position.set(0,k*.9,9+k*.43);camera.lookAt(0,0,a>1?7.6:9)}
 }
 addEventListener('resize',resize);layout(5);resize();
-return{renderer,scene,camera,tile,layout,plate,rowZ,patX,wallX,floorPos,hits,ghosts,marks,center:()=>2.2-R};
+const ring=p=>{const o=mesh(new THREE.TorusGeometry(.6,.08,8,32),mat('#ffc400',{emissive:'#a87800'}),p.x,.42,p.z);o.rotation.x=Math.PI/2;return o};
+const focus=v=>{zoom=v;resize()};
+return{ring,focus,renderer,scene,camera,tile,layout,plate,rowZ,patX,wallX,floorPos,hits,ghosts,marks,center:()=>2.2-R};
 })();

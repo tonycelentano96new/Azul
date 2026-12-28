@@ -1,3 +1,4 @@
+let shownKey=null;
 /* interfaccia */
 const tile=(c,attr='',cls='')=>c===5?'<span class="tile first">1</span>':`<button class="tile c${c} ${cls}" aria-label="${NOMI[c]}" ${attr}></button>`;
 const slot=(attr='',cls='')=>`<button class="tile slot ${cls}" ${attr}></button>`;
@@ -24,13 +25,16 @@ function board(i){
 function overlay(){
  const end=V?.S?.phase==='end';if(!end)party=false;else if(!show&&!party){party=true;setTimeout(confetti)}
  let o=$('over');
- if(!show&&!hand){o?.remove();return}
+ if(!show&&!hand){o?.remove();if(shownKey){shownKey=null;Tavolo.clear();Scena.focus(false);render()}return}
  if(!o){o=document.createElement('div');o.id='over';o.className='over';document.body.append(o)}
- if(show){const x=show.steps[show.i];
-  o.innerHTML=`<h2>${esc(V.names[x.p])}</h2><div class="mini">${x.wall.flatMap((w,r)=>w.map((c,j)=>{const h=x.cells.some(q=>q[0]===r&&q[1]===j)?'hit':'';return c===null?slot():tile(c,'',h)})).join('')}</div><h1 class="${x.d>0?'up':'down'}">${x.d>0?'+':''}${x.d}</h1><p>${x.txt}<br><b class="tot ${x.d>0?'gu':'rd'}">Totale: ${x.total}</b></p><button data-do="next">Avanti</button><button data-do="skip">Salta</button>`;
+ o.className=show?'panel':'over';
+ if(show){const x=show.steps[show.i],k=render.id+':'+show.i;
+  if(k!==shownKey){shownKey=k;Tavolo.replay(x);
+   const wait=(x.txt.startsWith('Penal')?.6:x.txt.startsWith('Bonus')?1.3:2.2)+'s';
+   o.innerHTML=`<b>${esc(V.names[x.p])}</b><span>${x.txt}</span><div class="pt" style="animation-delay:${wait}"><h1 class="${x.d>0?'up':'down'}">${x.d>0?'+':''}${x.d}</h1><b class="tot ${x.d>0?'gu':'rd'}" style="animation-delay:${wait}">Totale: ${x.total}</b></div><div><button data-do="next">Avanti</button> <button data-do="skip">Salta</button></div>`}
  }else o.innerHTML=`<h1>Passa il telefono a ${esc(V.names[V.me])}</h1><button data-do="ready">Sono pronto</button>`;
 }
-function advance(){clearTimeout(shown);if(!show)return;if(++show.i>=show.steps.length)show=null;else shown=setTimeout(advance,2000);overlay()}
+function advance(){clearTimeout(shown);if(!show)return;if(++show.i>=show.steps.length)show=null;else shown=setTimeout(advance,4200);overlay()}
 function fly(from,L){
  const to=document.querySelector(`[data-row="${L.seat}-${L.line}"]`)?.getBoundingClientRect();if(!to)return;
  from.forEach(([el,r],k)=>{const g=el.cloneNode();g.removeAttribute('data-src');g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;margin:0;z-index:4;pointer-events:none`;document.body.append(g);
@@ -51,7 +55,7 @@ function render(){
  draw_();
  if(move){seen=L.n;fly(from,L);clack()}
  const P=V?.S?.report;
- if(P&&P.id!==render.id){render.id=P.id;if(P.steps.length){show={steps:P.steps,i:0};clearTimeout(shown);shown=setTimeout(advance,2000)}}
+ if(P&&P.id!==render.id){render.id=P.id;if(P.steps.length){show={steps:P.steps,i:0};clearTimeout(shown);shown=setTimeout(advance,4200)}}
  overlay();
 }
 function draw_(){
@@ -80,7 +84,7 @@ function draw_(){
  a.innerHTML=`<h2>${status}</h2><p>${L2?`${esc(V.names[L2.seat])}: ${L2.count} ${NOMI[L2.c]} → ${L2.line<0?'pavimento':'riga '+(L2.line+1)}`:'Turno '+s.round} ${esc(msg)}</p><div class="chips">${s.p.map((p,i)=>`<button class="${i===who?'on':''}" data-do="view" data-i="${i}">${esc(V.names[i])}: ${p.score}${V.on[i]?'':' ⚠'}</button>`).join('')}</div><div class="bar"><span>Stanza ${esc(V.code)} · sacchetto ${s.bag.length??s.bag}</span>${s.phase==='end'&&isHost?'<button data-do="start">Gioca ancora</button>':''}<button data-do="mute">${load('fMute')?'Suoni: no':'Suoni: sì'}</button><button data-do="exit">Esci</button></div>`;
  const P=s.pending,p=s.p[V.me];
  const glow=d=>mio&&(d.col!==undefined?!!P&&P.p===V.me&&d.row===P.r&&cols(true,p,P.r,p.lines[P.r][0]).includes(d.col):!!sel&&(d.line<0||canLine(s.free,p,d.line,sel.c)));
- Tavolo.show(s,who,sel,glow);
+ if(!show)Tavolo.show(s,who,sel,glow);
  Tavolo.onTile=(src,c)=>{if(mio&&s.phase==='take'&&c<5){sel={src,c};render()}};
  Tavolo.onSlot=d=>{if(!glow(d))return false;send(d.col!==undefined?{t:'col',x:d.col}:{t:'take',...sel,line:d.line});return true};
 }
