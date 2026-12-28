@@ -67,3 +67,8 @@ html,body{height:100%;overflow:hidden;padding:0}
 .chips button,.bar>*{padding:4px 8px;font-size:13px}.chips .on{background:#f7c52b;color:#2b2100}
 .bar{position:fixed;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom))}
 .bar>*{background:var(--card);border-radius:6px}
+
+.panel{position:fixed;left:8px;right:8px;bottom:8px;max-width:420px;margin:auto;z-index:6;display:grid;justify-items:center;gap:4px;padding:10px;background:var(--card);border:3px solid #1f5fa8;border-radius:14px}
+.panel h1{margin:0}.pt{display:grid;justify-items:center;animation:ap .3s backwards}
+@keyframes ap{from{opacity:0;transform:scale(.4)}}
+@media(orientation:landscape){.panel{left:auto;right:8px;top:8px;bottom:auto;width:260px;margin:0}}
