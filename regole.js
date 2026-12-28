@@ -37,7 +37,7 @@ function take(seat,m){
 }
 function step(p,pts,txt,cells){
  const d=Math.max(-p.score,pts);p.score+=d;
- S.steps.push({p:S.p.indexOf(p),d,txt,cells,total:p.score,wall:p.wall.map(w=>[...w])});
+ S.steps.push({p:S.p.indexOf(p),d,txt,cells,total:p.score,floor:[...p.floor],lines:p.lines.map(l=>[...l]),wall:p.wall.map(w=>[...w])});
 }
 function place(p,r,x){
  const c=p.lines[r][0];p.wall[r][x]=c;S.lid.push(...p.lines[r].slice(1));p.lines[r]=[];
