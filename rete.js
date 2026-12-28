@@ -30,7 +30,8 @@ function host(old){
  open();
  function open(){
   peer=new Peer(PFX+code);
-  peer.on('open',sync);
+  const wait=setTimeout(()=>{msg='Il servizio di collegamento non risponde (server: '+(peer.disconnected?'scollegato':'in attesa')+'). Controlla la rete e riprova.';render()},10000);
+  peer.on('open',()=>{clearTimeout(wait);msg='';sync()});
   peer.on('disconnected',()=>setTimeout(()=>peer.destroyed||peer.reconnect(),2000));
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();setTimeout(open,3000)}else{msg='Rete: '+e.type;render()}});
   peer.on('connection',c=>{
